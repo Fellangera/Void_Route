@@ -6,59 +6,124 @@
 <title>VoidRoute: VPN, обход замедления и прокси для Telegram</title>
 <meta name="description" content="Приложение для Windows: VPN на ядре sing-box, Zapret для YouTube и Discord, прокси для Telegram.">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#141218;--card:#211f26;--text:#e6e0e9;--soft:#cac4d0;--accent:#d0bcff;--on:#381e72;--sky:#2b2150;--far:#4f378b;--near:#2e2350;--orb:#eaddff}
-:root[data-day]{--sky:#6b5bb0;--far:#8f79cf;--near:#44337a;--orb:#ffe2a8}
+:root{color-scheme:dark;--h:300;--k:1;--bg:oklch(.18 calc(.015*var(--k)) var(--h));--card:oklch(.24 calc(.025*var(--k)) var(--h));--text:oklch(.94 calc(.012*var(--k)) var(--h));--soft:oklch(.79 calc(.03*var(--k)) var(--h));--accent:oklch(.83 calc(.1*var(--k)) var(--h));--on:oklch(.28 calc(.12*var(--k)) var(--h))}
+.scene{--l:.2;--c:.07;--orb:#e8e4ff}
+.scene[data-time=dusk]{--l:.42;--c:.13;--orb:#ffb58a}
+.scene[data-time=day]{--l:.66;--c:.09;--orb:#ffe29a}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:400 17px/1.6 Onest,system-ui,sans-serif}
-main,header,footer{max-width:880px;margin:0 auto;padding:24px}
-h1,h2{font-family:Unbounded,system-ui,sans-serif;font-weight:600;line-height:1.2}
-h1{font-size:clamp(30px,6vw,52px);margin:32px 0 16px}
-h2{font-size:24px;margin:56px 0 16px}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 17px/1.6 Onest,system-ui,sans-serif;transition:background .4s}
+header,section,footer{max-width:1040px;margin:0 auto;padding:24px}
+nav{display:flex;align-items:center;gap:12px;font-weight:600}
+nav img{width:40px;height:40px}
+nav a{margin-left:auto}
 a{color:var(--accent)}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:600}
-.lead{color:var(--soft);max-width:56ch}
-.button{display:inline-block;margin:28px 0;padding:14px 28px;border-radius:28px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
-.scene{display:block;width:100%;height:auto;border-radius:24px;background:var(--sky)}
-dl div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--card)}
-dt{font-weight:600;color:var(--accent)}
-dd{color:var(--soft)}
-ol{padding-left:22px;color:var(--soft)}
-footer{color:var(--soft);font-size:15px;padding-top:48px}
-@media (max-width:600px){dl div{grid-template-columns:1fr;gap:4px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(34px,7vw,76px);font-weight:800;margin:56px 0 20px;max-width:14ch}
+h2{font-size:clamp(24px,4vw,36px);font-weight:600;margin:56px 0 24px}
+p,dd{color:var(--soft)}
+.lead{max-width:52ch;font-size:19px}
+.button{display:inline-block;margin:28px 0;padding:16px 32px;border-radius:32px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
+.scene{position:relative;height:440px;border-radius:32px;overflow:hidden;background:linear-gradient(oklch(var(--l) calc(var(--c)*var(--k)) var(--h)),oklch(calc(var(--l) + .2) calc(var(--c)*var(--k)) var(--h)))}
+.orb{position:absolute;left:50%;top:70px;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:var(--orb);opacity:.75;transition:.7s}
+.on .orb{opacity:1;top:40px;box-shadow:0 0 90px 30px var(--orb)}
+.scene svg{position:absolute;inset:auto 0 0;width:100%;height:62%}
+.power{position:absolute;left:50%;top:214px;transform:translateX(-50%);width:92px;height:92px;border-radius:50%;border:0;background:var(--card);color:var(--accent);cursor:pointer;z-index:1}
+.on .power{background:var(--accent);color:var(--on)}
+.status{position:absolute;inset:auto 0 24px;text-align:center;color:#fff;font-weight:600;z-index:1}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.pick button{border:0;border-radius:24px;padding:10px 18px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.pick .dot{width:36px;height:36px;padding:0;background:oklch(.75 calc(.13*var(--dk,1)) var(--d))}
+.pick .dot[aria-pressed=true]{background:oklch(.75 calc(.13*var(--dk,1)) var(--d));outline:3px solid var(--text)}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.tools article{grid-column:span 2;padding:28px;border-radius:28px;background:var(--card)}
+.tools article:first-child{grid-column:span 6;background:var(--accent);color:var(--on);border-radius:40px}
+.tools article:first-child p{color:var(--on)}
+h3{font-size:22px;margin-bottom:8px}
+ol{padding-left:24px;color:var(--soft);font-size:19px}
+li{margin-bottom:10px}
+details{border-top:1px solid var(--card);padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+footer{padding-block:56px;color:var(--soft)}
+@media (max-width:760px){.tools article{grid-column:span 6}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="brand"><img src="logo.png" width="40" height="40" alt="">VoidRoute</header>
-<main>
-<h1>VPN, YouTube и Telegram в одном окне</h1>
-<p class="lead">Приложение для Windows 10 и 11. Подключает VPN по вашей подписке, обходит замедление YouTube и Discord и запускает прокси для Telegram.</p>
+<header>
+<nav><img src="logo.png" alt="">VoidRoute<a href="https://github.com/Fellangera/Void_Route">GitHub</a></nav>
+<h1>Интернет без лишней возни</h1>
+<p class="lead">VPN, обход замедления YouTube и Discord и прокси для Telegram в одном приложении для Windows 10 и 11.</p>
 <a class="button" id="download" href="https://github.com/Fellangera/Void_Route/releases/latest">Скачать для Windows</a>
-<svg class="scene" viewBox="0 0 880 300" role="img" aria-label="Горы: днём под солнцем, ночью под луной">
-<circle cx="610" cy="120" r="54" style="fill:var(--orb)"/>
-<path style="fill:var(--far)" d="M0 220 150 100 260 190 400 70 560 210 690 130 880 230V300H0Z"/>
-<path style="fill:var(--near)" d="M0 270 210 170 360 260 610 140 760 240 880 190V300H0Z"/>
+<div class="scene" data-time="night">
+<div class="orb"></div>
+<svg viewBox="0 0 1000 270" preserveAspectRatio="none" aria-hidden="true">
+<path style="fill:oklch(calc(var(--l) + .12) calc(var(--c)*var(--k)) var(--h))" d="M0 160 140 50 270 140 420 20 600 170 780 60 1000 170V270H0Z"/>
+<path style="fill:oklch(calc(var(--l) - .03) calc(var(--c)*var(--k)) var(--h))" d="M0 220 200 130 380 225 640 120 820 215 1000 140V270H0Z"/>
 </svg>
-<h2>Что умеет</h2>
-<dl>
-<div><dt>VPN на sing-box</dt><dd>VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, NaiveProxy, AmneziaWG и WireGuard.</dd></div>
-<div><dt>Раздельный туннель</dt><dd>Выбирайте по сайтам и программам, что идёт через VPN, а что напрямую.</dd></div>
-<div><dt>Zapret 2</dt><dd>Готовые стратегии для YouTube и Discord с автоматической проверкой.</dd></div>
-<div><dt>Прокси для Telegram</dt><dd>Встроенный Tg-Ws Proxy работает без отдельного VPN.</dd></div>
-</dl>
-<h2>Как начать</h2>
-<ol>
-<li>Скачайте и запустите установщик. Приложению нужны права администратора.</li>
-<li>Добавьте ссылку подписки на вкладке «Подписки».</li>
-<li>Выберите сервер и нажмите кнопку подключения.</li>
-</ol>
-</main>
-<footer><a href="https://github.com/Fellangera/Void_Route">Исходный код</a> и <a href="https://github.com/Fellangera/Void_Route/issues">сообщения об ошибках</a> на GitHub.</footer>
+<button class="power" aria-pressed="false" aria-label="Демонстрация подключения"><svg style="position:static;width:40px;height:40px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+<div class="status" aria-live="polite">Нажмите, чтобы увидеть, как это выглядит</div>
+</div>
+<div class="pick" id="times" role="group" aria-label="Время суток"><button data-v="night">Ночь</button><button data-v="dusk">Закат</button><button data-v="day">День</button></div>
+<div class="pick" id="accents" role="group" aria-label="Акцентный цвет">
+<button class="dot" style="--d:300" aria-label="Фиолетовый" aria-pressed="true"></button>
+<button class="dot" style="--d:255" aria-label="Синий"></button>
+<button class="dot" style="--d:195" aria-label="Бирюзовый"></button>
+<button class="dot" style="--d:145" aria-label="Зелёный"></button>
+<button class="dot" style="--d:75" aria-label="Янтарный"></button>
+<button class="dot" style="--d:10" aria-label="Розовый"></button>
+<button class="dot" style="--d:300;--dk:0" aria-label="Графитовый"></button>
+</div>
+</header>
+<section>
+<h2>Три инструмента, одно окно</h2>
+<div class="tools">
+<article><h3>VPN на ядре sing-box</h3><p>Добавьте подписку и подключайтесь: VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, NaiveProxy, AmneziaWG, WireGuard. По сайтам и программам выбирайте, что идёт через VPN, а что напрямую.</p></article>
+<article><h3>Zapret 2</h3><p>Стратегии для YouTube и Discord с автоподбором и запуском как службы Windows.</p></article>
+<article><h3>Telegram</h3><p>Встроенный Tg-Ws Proxy работает без отдельного VPN.</p></article>
+<article><h3>Под себя</h3><p>Светлая и тёмная тема, семь акцентов, русский и английский.</p></article>
+</div>
+</section>
+<section>
+<h2>От установки до подключения</h2>
+<ol><li>Скачайте и запустите установщик.</li><li>Вставьте ссылку подписки на вкладке «Подписки».</li><li>Выберите сервер и нажмите кнопку питания.</li></ol>
+</section>
+<section>
+<h2>Вопросы</h2>
+<details><summary>Есть ли в приложении свои серверы?</summary><p>Для VPN нужна ваша подписка или ссылка на сервер.</p></details>
+<details><summary>Зачем права администратора?</summary><p>Они нужны для обхода замедления и сетевых настроек Windows.</p></details>
+<details><summary>Все ли программы пойдут через VPN?</summary><p>Приложение использует системный прокси Windows. Программы, которые его не читают, идут напрямую.</p></details>
+</section>
+<footer><a href="https://github.com/Fellangera/Void_Route/issues">Сообщить об ошибке</a></footer>
 <script>
+const scene = document.querySelector(".scene");
+const press = (group, button) => group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === button));
+const times = document.getElementById("times");
+const setTime = (value) => {
+  scene.dataset.time = value;
+  press(times, times.querySelector(`[data-v=${value}]`));
+};
+times.onclick = (e) => e.target.dataset.v && setTime(e.target.dataset.v);
+const accents = document.getElementById("accents");
+accents.onclick = (e) => {
+  if (!e.target.matches(".dot")) return;
+  const root = document.documentElement.style;
+  root.setProperty("--h", e.target.style.getPropertyValue("--d"));
+  root.setProperty("--k", e.target.style.getPropertyValue("--dk") || 1);
+  press(accents, e.target);
+};
+const power = document.querySelector(".power");
+power.onclick = () => {
+  const on = scene.classList.toggle("on");
+  power.setAttribute("aria-pressed", on);
+  document.querySelector(".status").textContent = on ? "Подключено (это демонстрация)" : "Отключено";
+};
 const hour = new Date().getHours();
-if (hour >= 7 && hour < 20) document.documentElement.dataset.day = "";
+setTime(hour >= 9 && hour < 17 ? "day" : hour >= 6 && hour < 21 ? "dusk" : "night");
 
 async function linkLatestInstaller() {
   const response = await fetch("https://api.github.com/repos/Fellangera/Void_Route/releases/latest");
