@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoidRoute: VPN, обход замедления и прокси для Telegram</title>
+<meta name="description" content="Приложение для Windows: VPN на ядре sing-box, Zapret для YouTube и Discord, прокси для Telegram.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#141218;--card:#211f26;--text:#e6e0e9;--soft:#cac4d0;--accent:#d0bcff;--on:#381e72;--sky:#2b2150;--far:#4f378b;--near:#2e2350;--orb:#eaddff}
+:root[data-day]{--sky:#6b5bb0;--far:#8f79cf;--near:#44337a;--orb:#ffe2a8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 17px/1.6 Onest,system-ui,sans-serif}
+main,header,footer{max-width:880px;margin:0 auto;padding:24px}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,6vw,52px);margin:32px 0 16px}
+h2{font-size:24px;margin:56px 0 16px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600}
+.lead{color:var(--soft);max-width:56ch}
+.button{display:inline-block;margin:28px 0;padding:14px 28px;border-radius:28px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
+.scene{display:block;width:100%;height:auto;border-radius:24px;background:var(--sky)}
+dl div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--card)}
+dt{font-weight:600;color:var(--accent)}
+dd{color:var(--soft)}
+ol{padding-left:22px;color:var(--soft)}
+footer{color:var(--soft);font-size:15px;padding-top:48px}
+@media (max-width:600px){dl div{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header class="brand"><img src="logo.png" width="40" height="40" alt="">VoidRoute</header>
+<main>
+<h1>VPN, YouTube и Telegram в одном окне</h1>
+<p class="lead">Приложение для Windows 10 и 11. Подключает VPN по вашей подписке, обходит замедление YouTube и Discord и запускает прокси для Telegram.</p>
+<a class="button" href="https://github.com/Fellangera/Void_Route/releases/latest">Скачать для Windows</a>
+<svg class="scene" viewBox="0 0 880 300" role="img" aria-label="Горы: днём под солнцем, ночью под луной">
+<circle cx="610" cy="120" r="54" style="fill:var(--orb)"/>
+<path style="fill:var(--far)" d="M0 220 150 100 260 190 400 70 560 210 690 130 880 230V300H0Z"/>
+<path style="fill:var(--near)" d="M0 270 210 170 360 260 610 140 760 240 880 190V300H0Z"/>
+</svg>
+<h2>Что умеет</h2>
+<dl>
+<div><dt>VPN на sing-box</dt><dd>VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, NaiveProxy, AmneziaWG и WireGuard.</dd></div>
+<div><dt>Раздельный туннель</dt><dd>Выбирайте по сайтам и программам, что идёт через VPN, а что напрямую.</dd></div>
+<div><dt>Zapret 2</dt><dd>Готовые стратегии для YouTube и Discord с автоматической проверкой.</dd></div>
+<div><dt>Прокси для Telegram</dt><dd>Встроенный Tg-Ws Proxy работает без отдельного VPN.</dd></div>
+</dl>
+<h2>Как начать</h2>
+<ol>
+<li>Скачайте и запустите установщик. Приложению нужны права администратора.</li>
+<li>Добавьте ссылку подписки на вкладке «Подписки».</li>
+<li>Выберите сервер и нажмите кнопку подключения.</li>
+</ol>
+</main>
+<footer><a href="https://github.com/Fellangera/Void_Route">Исходный код</a> и <a href="https://github.com/Fellangera/Void_Route/issues">сообщения об ошибках</a> на GitHub.</footer>
+<script>
+const hour = new Date().getHours();
+if (hour >= 7 && hour < 20) document.documentElement.dataset.day = "";
+</script>
+</body>
+</html>
