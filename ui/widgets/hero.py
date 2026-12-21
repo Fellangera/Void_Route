@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import os
+from datetime import datetime
 
 from PyQt6.QtCore import QEasingCurve, QPointF, QPropertyAnimation, QRectF, Qt, QTimer, pyqtProperty, pyqtSignal
 from PyQt6.QtGui import (
     QBrush,
     QColor,
     QCursor,
+    QImage,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -18,6 +20,7 @@ from PyQt6.QtWidgets import QWidget
 
 from ..theme import (
     ACCENT,
+    BG_CARD,
     ERROR_CONTAINER,
     ON_ACCENT,
     ON_ERROR_CONTAINER,
@@ -26,35 +29,65 @@ from ..theme import (
     PRIMARY_CONTAINER,
     R_XL,
     SECONDARY_CONTAINER,
-    THEME,
+    shift_color,
 )
 from .focus import KeyboardFocus
 from .pixmaps import render_svg_icon
 
-SCENES = {
-    "dark": {
-        "sky": ((0.0, "#22155C"), (0.55, "#4A29A6"), (1.0, "#8A4BEB")),
-        "moon": "#EBD9FF",
+SKY_STOPS = (0.0, 0.55, 1.0)
+MOUNTAIN_KEYS = ("far", "far_lit", "mid", "near", "tree")
+BASE_PALETTES = {
+    "night": {
+        "sky": ("#22155C", "#4A29A6", "#8A4BEB"),
+        "body": "#EBD9FF",
+        "sun": 0.0,
         "far": "#6B3FD2",
         "far_lit": "#8A5CF2",
         "mid": "#4A2A9E",
         "near": "#2C1768",
         "tree": "#150C36",
-        "scrim": "#120B2B",
-        "scrim_alpha": 0.92,
     },
-    "light": {
-        "sky": ((0.0, "#EADDFF"), (0.55, "#D5C3FF"), (1.0, "#B89DF3")),
-        "moon": "#FFFFFF",
-        "far": "#B59AEF",
-        "far_lit": "#CFBAFF",
-        "mid": "#9D7EDE",
-        "near": "#8461CB",
-        "tree": "#523A93",
-        "scrim": "#F3EDF7",
-        "scrim_alpha": 0.94,
+    "twilight": {
+        "sky": ("#3B2F8F", "#B85C9E", "#FFAE6B"),
+        "body": "#FFC77A",
+        "sun": 1.0,
+        "far": "#8E5BB5",
+        "far_lit": "#E08FB0",
+        "mid": "#6B4290",
+        "near": "#472B73",
+        "tree": "#261545",
+    },
+    "day": {
+        "sky": ("#4F8FE8", "#8FBDF5", "#FFDDB8"),
+        "body": "#FFDA55",
+        "sun": 1.0,
+        "far": "#8AA5E0",
+        "far_lit": "#B9CDF6",
+        "mid": "#6A85CC",
+        "near": "#4F6AB0",
+        "tree": "#2C3E78",
     },
 }
+
+
+def _tinted(palette: dict, keys: tuple, tint_sky: bool, base_hue: float) -> dict:
+    tinted = {key: shift_color(value, base_hue=base_hue) if key in keys else value for key, value in palette.items() if key != "sky"}
+    tinted["sky"] = tuple(shift_color(color, base_hue=base_hue) for color in palette["sky"]) if tint_sky else palette["sky"]
+    return tinted
+
+
+PALETTES = {
+    "night": _tinted(BASE_PALETTES["night"], ("body", *MOUNTAIN_KEYS), True, 289.0),
+    "twilight": _tinted(BASE_PALETTES["twilight"], ("far", "mid", "near", "tree"), False, 306.0),
+    "day": _tinted(BASE_PALETTES["day"], MOUNTAIN_KEYS, False, 266.0),
+}
+SCENE_MODES = ("auto", "day", "twilight", "night")
+TIMELINE = (
+    (0.0, "night"), (5.0, "night"), (6.5, "twilight"), (8.5, "day"),
+    (17.0, "day"), (18.5, "twilight"), (20.5, "night"), (24.0, "night"),
+)
+SCRIM_ALPHA = 0.94
+SCENE_REFRESH_MS = 60_000
 
 FAR_RIDGE = (
     (0.00, 0.62), (0.09, 0.50), (0.17, 0.57), (0.31, 0.34), (0.43, 0.50), (0.57, 0.38),
@@ -81,11 +114,48 @@ PINES = (
     (0.025, 0.20), (0.065, 0.15), (0.105, 0.22), (0.145, 0.13),
     (0.875, 0.14), (0.915, 0.22), (0.955, 0.16), (0.99, 0.21),
 )
+BODY_X = 0.58
+BODY_Y = 0.40
 GLOW_BY_STATE = {"off": 0.0, "connecting": 0.6, "on": 1.0, "error": 0.0}
 GLOW_MS = 480
 
 
-def _ridge_path(points, w: float, h: float) -> QPainterPath:
+def _mix(a: str, b: str, t: float) -> QColor:
+    ca, cb = QColor(a), QColor(b)
+    return QColor(
+        round(ca.red() + (cb.red() - ca.red()) * t),
+        round(ca.green() + (cb.green() - ca.green()) * t),
+        round(ca.blue() + (cb.blue() - ca.blue()) * t),
+    )
+
+
+def _blend(a: dict, b: dict, t: float) -> dict:
+    scene = {key: _mix(a[key], b[key], t) for key in a if key not in ("sky", "sun")}
+    scene["sun"] = a["sun"] + (b["sun"] - a["sun"]) * t
+    scene["sky"] = tuple(_mix(c0, c1, t) for c0, c1 in zip(a["sky"], b["sky"]))
+    return scene
+
+
+def scene_at(hour: float) -> dict:
+    for (h0, name0), (h1, name1) in zip(TIMELINE, TIMELINE[1:]):
+        if h0 <= hour < h1:
+            x = (hour - h0) / (h1 - h0)
+            return _blend(PALETTES[name0], PALETTES[name1], x * x * (3 - 2 * x))
+    raise ValueError(f"hour out of range: {hour}")
+
+
+def scene_for(mode: str) -> dict:
+    if mode == "auto":
+        return scene_at(_local_hour())
+    return _blend(PALETTES[mode], PALETTES[mode], 0.0)
+
+
+def _local_hour() -> float:
+    now = datetime.now()
+    return now.hour + now.minute / 60
+
+
+def ridge_path(points, w: float, h: float) -> QPainterPath:
     path = QPainterPath()
     x0, y0 = points[0]
     path.moveTo(0, h)
@@ -98,9 +168,14 @@ def _ridge_path(points, w: float, h: float) -> QPainterPath:
 
 
 class HeroCard(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, scene_mode: str, parent=None):
         super().__init__(parent)
-        self._scene = SCENES[THEME]
+        self._scene_mode = scene_mode
+        self._scene = scene_for(scene_mode)
+        self._clock = QTimer(self)
+        self._clock.setInterval(SCENE_REFRESH_MS)
+        self._clock.timeout.connect(self._refresh_scene)
+        self._clock.start()
         self._glow = 0.0
         self._anim = QPropertyAnimation(self, b"glow", self)
         self._anim.setDuration(GLOW_MS)
@@ -115,32 +190,47 @@ class HeroCard(QWidget):
 
     glow = pyqtProperty(float, _get_glow, _set_glow)
 
+    def _refresh_scene(self):
+        self._scene = scene_for(self._scene_mode)
+        self.update()
+
     def set_state(self, state: str):
         self._anim.stop()
         self._anim.setStartValue(self._glow)
         self._anim.setEndValue(GLOW_BY_STATE[state])
         self._anim.start()
 
-    def _paint_moon(self, p: QPainter, w: float, h: float):
+    def _paint_body(self, p: QPainter, w: float, h: float):
+        sun = self._scene["sun"]
         radius = h * 0.15
-        center = QPointF(w * 0.5, h * 0.27)
-        halo_radius = radius * (1.8 + 1.6 * self._glow)
-        color = QColor(self._scene["moon"])
+        center = QPointF(w * BODY_X, h * BODY_Y)
+        halo_radius = radius * (1.8 + 1.6 * self._glow + 0.8 * sun)
+        color = QColor(self._scene["body"])
+        halo_color = _mix(color.name(), "#FFFFFF", 0.55 * sun)
         halo = QRadialGradient(center, halo_radius)
-        color.setAlphaF(0.10 + 0.32 * self._glow)
-        halo.setColorAt(0.0, color)
-        color.setAlphaF(0.0)
-        halo.setColorAt(1.0, color)
+        halo_color.setAlphaF(0.10 + 0.20 * sun + 0.32 * self._glow)
+        halo.setColorAt(0.0, halo_color)
+        halo_color.setAlphaF(0.0)
+        halo.setColorAt(1.0, halo_color)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QBrush(halo))
         p.drawEllipse(center, halo_radius, halo_radius)
-        color.setAlphaF(0.55 + 0.45 * self._glow)
+        if sun > 0.0:
+            ring = QColor(self._scene["body"])
+            ring.setAlphaF(0.35 * sun * (0.6 + 0.4 * self._glow))
+            p.setPen(QPen(ring, 1.5))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(center, radius * 1.55, radius * 1.55)
+            p.setPen(Qt.PenStyle.NoPen)
+        moon_alpha = 0.55 + 0.45 * self._glow
+        color.setAlphaF(moon_alpha + (1.0 - moon_alpha) * sun)
         p.setBrush(color)
         p.drawEllipse(center, radius, radius)
 
     def _paint_pines(self, p: QPainter, w: float, h: float):
         p.setBrush(QColor(self._scene["tree"]))
         base = h * 0.93
+        p.drawRect(QRectF(0, base - 1, w, h - base + 1))
         for x, height_frac in PINES:
             height = h * height_frac
             half_width = height * 0.30
@@ -150,40 +240,53 @@ class HeroCard(QWidget):
             p.drawPolygon(polygon)
 
     def paintEvent(self, _):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = float(self.width()), float(self.height())
+        dpr = self.devicePixelRatioF()
+        image = QImage(round(w * dpr), round(h * dpr), QImage.Format.Format_ARGB32_Premultiplied)
+        image.setDevicePixelRatio(dpr)
+        image.fill(Qt.GlobalColor.transparent)
+        self._paint_scene(image, w, h)
+        p = QPainter(self)
+        p.drawImage(0, 0, image)
+
+    def _paint_scene(self, image: QImage, w: float, h: float):
+        p = QPainter(image)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
         scene = self._scene
 
-        clip = QPainterPath()
-        clip.addRoundedRect(QRectF(0, 0, w, h), R_XL, R_XL)
-        p.setClipPath(clip)
-
         sky = QLinearGradient(0, 0, 0, h)
-        for stop, color in scene["sky"]:
-            sky.setColorAt(stop, QColor(color))
-        p.fillRect(self.rect(), QBrush(sky))
+        for stop, color in zip(SKY_STOPS, scene["sky"]):
+            sky.setColorAt(stop, color)
+        p.fillRect(QRectF(0, 0, w, h), QBrush(sky))
 
-        self._paint_moon(p, w, h)
+        self._paint_body(p, w, h)
 
         p.setPen(Qt.PenStyle.NoPen)
-        p.fillPath(_ridge_path(FAR_RIDGE, w, h), QColor(scene["far"]))
+        p.fillPath(ridge_path(FAR_RIDGE, w, h), QColor(scene["far"]))
         lit = QColor(scene["far_lit"])
         lit.setAlphaF(0.55)
         p.setBrush(lit)
         for a, b, c in FAR_FACETS:
             p.drawPolygon(QPolygonF([QPointF(x * w, y * h) for x, y in (a, b, c)]))
-        p.fillPath(_ridge_path(MID_RIDGE, w, h), QColor(scene["mid"]))
-        p.fillPath(_ridge_path(NEAR_RIDGE, w, h), QColor(scene["near"]))
+        p.fillPath(ridge_path(MID_RIDGE, w, h), QColor(scene["mid"]))
+        p.fillPath(ridge_path(NEAR_RIDGE, w, h), QColor(scene["near"]))
         self._paint_pines(p, w, h)
 
         scrim = QLinearGradient(0, h * 0.55, 0, h)
-        edge = QColor(scene["scrim"])
+        edge = QColor(BG_CARD)
         edge.setAlphaF(0.0)
         scrim.setColorAt(0.0, edge)
-        edge.setAlphaF(scene["scrim_alpha"])
+        edge.setAlphaF(SCRIM_ALPHA)
         scrim.setColorAt(1.0, edge)
-        p.fillRect(self.rect(), QBrush(scrim))
+        p.fillRect(QRectF(0, 0, w, h), QBrush(scrim))
+
+        card = QPainterPath()
+        card.addRoundedRect(QRectF(0, 0, w, h), R_XL, R_XL)
+        outside = QPainterPath()
+        outside.addRect(QRectF(-1, -1, w + 2, h + 2))
+        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+        p.fillPath(outside.subtracted(card), QColor("black"))
+        p.end()
 
 
 class StatusDot(QWidget):

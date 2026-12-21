@@ -35,6 +35,7 @@ from ..dialogs.zapret_diagnostics import ZapretDiagnosticsDialog
 from ..dialogs.zapret_fakes import ZapretFakesDialog
 from ..i18n import tr
 from ..theme import ERROR, SUCCESS, TEXT_SEC, WARNING
+from ..widgets.surfaces import status_label_qss
 from ..widgets.workers import CallbackWorker, ZapretTestWorker
 
 logger = logging.getLogger("VoidRoute")
@@ -227,9 +228,7 @@ class ZapretMixin:
         self._zapret_status_dot.setStyleSheet(
             f"color: {color}; font-size: 8px; border: none; background: transparent;"
         )
-        self._zapret_status_lbl.setStyleSheet(
-            f"color: {color}; font-size: 11px; font-weight: 600; border: none; background: transparent;"
-        )
+        self._zapret_status_lbl.setStyleSheet(status_label_qss(color))
         self._zapret_status_lbl.setText(text)
 
         self._zapret_toggle_btn.setText(tr("zapret.stop_button" if running else "zapret.start_button"))
@@ -255,9 +254,7 @@ class ZapretMixin:
         else:
             service_text, service_color = tr("zapret.service.installed").format(strategy=installed), WARNING
         self._zapret_service_lbl.setText(service_text)
-        self._zapret_service_lbl.setStyleSheet(
-            f"color: {service_color}; font-size: 12px; font-weight: 600; border: none; background: transparent;"
-        )
+        self._zapret_service_lbl.setStyleSheet(status_label_qss(service_color))
         self._zapret_service_install_btn.setEnabled(idle)
         self._zapret_service_remove_btn.setEnabled(idle and service_state_name is not None)
         for btn in self._zapret_tool_btns:

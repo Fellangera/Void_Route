@@ -10,7 +10,7 @@
 разделяйте трафик по приложениям и сайтам и обходите замедление YouTube и Discord без возни с конфигами.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white)](#установка)
-[![Версия](https://img.shields.io/badge/версия-5.3.0-9C7BFF?style=for-the-badge)](CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/версия-5.4.0-9C7BFF?style=for-the-badge)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white)](#запуск-из-исходников)
 [![sing-box](https://img.shields.io/badge/ядро-sing--box%20LX-1F2937?style=for-the-badge)](https://github.com/Leadaxe/sing-box-lx)
 

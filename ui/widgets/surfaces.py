@@ -22,13 +22,16 @@ from ..theme import (
     BG_CARD,
     BG_SURFACE,
     BORDER,
+    CONTENT_TOP,
     ERROR,
     ERROR_CONTAINER,
+    GUTTER,
     ON_ACCENT,
     ON_ERROR_CONTAINER,
     ON_SECONDARY_CONTAINER,
     R_CARD,
     SECONDARY_CONTAINER,
+    SIDEBAR_INSET,
     TEXT,
     TEXT_MID,
     TEXT_SEC,
@@ -38,7 +41,7 @@ from .focus import KeyboardFocus
 from .pixmaps import render_svg_icon
 from .text_metrics import lift_css
 
-PAGE_MARGINS = (8, 4, 28, 24)
+PAGE_MARGINS = (GUTTER - SIDEBAR_INSET, CONTENT_TOP, GUTTER, GUTTER)
 PAGE_SPACING = 16
 CARD_PAD = 20
 ROW_PAD_V = 14
@@ -107,12 +110,16 @@ def page_header(title_key: str, trailing: Optional[QWidget] = None) -> QHBoxLayo
     row.setSpacing(12)
     title = QLabel()
     mark_text(title, title_key)
-    title.setStyleSheet(f"color: {TEXT}; font-size: 26px; font-weight: 600; border: none; background: transparent;")
+    title.setStyleSheet(f"color: {TEXT}; font-size: 28px; font-weight: 700; border: none; background: transparent;")
     row.addWidget(title, 0, Qt.AlignmentFlag.AlignVCenter)
     row.addStretch(1)
     if trailing is not None:
         row.addWidget(trailing, 0, Qt.AlignmentFlag.AlignVCenter)
     return row
+
+
+def status_label_qss(color: str) -> str:
+    return f"color: {color}; font-size: 12px; font-weight: 600; border: none; background: transparent; {lift_css(12)}"
 
 
 def status_chip(initial_key: str) -> tuple[QFrame, QLabel, QLabel]:
@@ -126,7 +133,7 @@ def status_chip(initial_key: str) -> tuple[QFrame, QLabel, QLabel]:
     dot.setStyleSheet(f"color: {TEXT_SEC}; font-size: 8px; border: none; background: transparent;")
     label = QLabel()
     mark_text(label, initial_key)
-    label.setStyleSheet(f"color: {TEXT_SEC}; font-size: 12px; font-weight: 600; border: none; background: transparent; {lift_css(12)}")
+    label.setStyleSheet(status_label_qss(TEXT_SEC))
     lay.addWidget(dot)
     lay.addWidget(label)
     return chip, dot, label
@@ -159,7 +166,7 @@ def section_label(lay: QVBoxLayout, key: str):
     label = QLabel()
     mark_text(label, key)
     label.setStyleSheet(
-        f"color: {ACCENT}; font-size: 13px; font-weight: 600; border: none; background: transparent;"
+        f"color: {ACCENT}; font-size: 15px; font-weight: 700; border: none; background: transparent;"
         f" padding: 18px {CARD_PAD}px 6px {CARD_PAD}px;"
     )
     lay.addWidget(label)
@@ -176,6 +183,13 @@ def title_label(key: str, size: int = 15) -> QLabel:
     label = QLabel()
     mark_text(label, key)
     label.setStyleSheet(f"color: {TEXT}; font-size: {size}px; font-weight: 600; border: none; background: transparent;")
+    return label
+
+
+def category_label(key: str) -> QLabel:
+    label = QLabel()
+    mark_text(label, key)
+    label.setStyleSheet(f"color: {TEXT}; font-size: 16px; font-weight: 700; border: none; background: transparent;")
     return label
 
 

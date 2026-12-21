@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from typing import Callable, Optional
 
-from PyQt6.QtCore import QPoint, QRectF, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QPoint, QRect, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QCursor, QFontMetricsF, QPainter, QPen
 from PyQt6.QtWidgets import QFrame, QVBoxLayout, QWidget
 
@@ -124,6 +124,7 @@ class PopupMenu(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._icons_dir = icons_dir
+        self._anchor: Optional[QWidget] = None
         self._items: list[MenuItem] = []
         self._min_width = MIN_WIDTH
         self._current = -1
@@ -170,6 +171,7 @@ class PopupMenu(QWidget):
         self.show()
 
     def popup_below(self, anchor: QWidget, align_right: bool = False):
+        self._anchor = anchor
         self._fit()
         corner = anchor.mapToGlobal(QPoint(anchor.width() if align_right else 0, anchor.height() + ANCHOR_GAP))
         self.popup(QPoint(corner.x() - self.width() if align_right else corner.x(), corner.y()))
@@ -194,6 +196,13 @@ class PopupMenu(QWidget):
             self.close()
         else:
             super().keyPressEvent(e)
+
+    def mousePressEvent(self, e):
+        if self._anchor is not None and not self.rect().contains(e.position().toPoint()):
+            anchor_rect = QRect(self._anchor.mapToGlobal(QPoint(0, 0)), self._anchor.size())
+            if anchor_rect.contains(e.globalPosition().toPoint()):
+                self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay)
+        super().mousePressEvent(e)
 
     def hideEvent(self, e):
         self.dismissed.emit()

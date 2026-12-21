@@ -39,6 +39,7 @@ from .shell.titlebar import TitlebarMixin
 from .tabs.home_tab import build_page_home
 from .tabs.routing_tab import build_page_routing
 from .tabs.servers_tab import build_page_servers
+from .tabs.customization_tab import build_page_customization
 from .tabs.settings_tab import build_page_settings
 from .tabs.tgws_tab import build_page_tgwsproxy
 from .tabs.zapret_tab import build_page_zapret
@@ -131,6 +132,10 @@ class VoidRouteWindow(
         self._ping_sort_timer.setSingleShot(True)
         self._ping_sort_timer.setInterval(200)
         self._ping_sort_timer.timeout.connect(self._apply_ping_sort)
+        self._card_queue: list[tuple] = []
+        self._card_timer = QTimer(self)
+        self._card_timer.setSingleShot(True)
+        self._card_timer.timeout.connect(self._build_card_batch)
         self._restart_worker: Optional[RestartVpnWorker] = None
         self._stop_worker: Optional[QThread] = None
         self._killswitch_worker: Optional[CallbackWorker] = None
@@ -211,6 +216,7 @@ class VoidRouteWindow(
         self._build_page_tgwsproxy()
         self._build_page_zapret()
         self._build_page_settings()
+        self._build_page_customization()
 
 
     def _build_page_home(self):
@@ -235,6 +241,10 @@ class VoidRouteWindow(
 
     def _build_page_settings(self):
         scroll = build_page_settings(self)
+        self.stack.addWidget(scroll)
+
+    def _build_page_customization(self):
+        scroll = build_page_customization(self)
         self.stack.addWidget(scroll)
 
 

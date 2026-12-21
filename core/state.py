@@ -5,10 +5,12 @@ import tempfile
 from typing import Any, Optional, cast
 
 from common.paths import get_appdata_dir, get_config_dir, state_path
+from core.network.nettools import server_ping_key
+from core.servers.favorites import server_key
 
 logger = logging.getLogger("VoidRoute.State")
 
-STATE_SCHEMA_VERSION = 2
+STATE_SCHEMA_VERSION = 3
 
 DEFAULT_STATE: dict[str, Any] = {
     "schema_version": STATE_SCHEMA_VERSION,
@@ -33,6 +35,8 @@ DEFAULT_STATE: dict[str, Any] = {
     "kill_switch": False,
     "language": "ru",
     "theme": "light",
+    "accent": "violet",
+    "hero_scene": "auto",
     "binary_hashes": {},
     "window_geometry": {"x": None, "y": None, "width": 780, "height": 580, "maximized": False},
 }
@@ -66,9 +70,22 @@ def _migration_v1_to_v2(data: dict) -> dict:
     return data
 
 
+def _migration_v2_to_v3(data: dict) -> dict:
+    old_keys = set(data.get("favorites", []))
+    migrated = []
+    for sub in data["subscriptions"]:
+        for srv in sub.get("servers", []):
+            if server_ping_key(srv) in old_keys:
+                migrated.append(server_key({**srv, "_sub_id": sub["id"]}))
+    data["favorites"] = sorted(migrated)
+    logger.info("Migration v2→v3: favorites re-keyed by server identity")
+    return data
+
+
 _MIGRATIONS = [
     (0, _migration_v0_to_v1),
     (1, _migration_v1_to_v2),
+    (2, _migration_v2_to_v3),
 ]
 
 
@@ -290,6 +307,24 @@ class AppState:
     @theme.setter
     def theme(self, v: str) -> None:
         self._data["theme"] = v if v in ("light", "dark", "system") else "light"
+        self.save()
+
+    @property
+    def accent(self) -> str:
+        return cast(str, self._data["accent"])
+
+    @accent.setter
+    def accent(self, v: str) -> None:
+        self._data["accent"] = v
+        self.save()
+
+    @property
+    def hero_scene(self) -> str:
+        return cast(str, self._data["hero_scene"])
+
+    @hero_scene.setter
+    def hero_scene(self, v: str) -> None:
+        self._data["hero_scene"] = v
         self.save()
 
     @property

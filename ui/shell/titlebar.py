@@ -4,28 +4,27 @@ import os
 
 from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QCursor, QIcon
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from common.version import __version__
 
-from ..i18n import tr
 from ..theme import (
     ACCENT_GLOW,
     ERROR_CONTAINER,
+    GUTTER,
     ON_ERROR_CONTAINER,
-    ON_PRIMARY_CONTAINER,
-    PRIMARY_CONTAINER,
     TEXT,
     TEXT_MID,
     TITLEBAR_H,
 )
 from ..widgets.chrome_helpers import install_hover_icon_swap, no_subpixel_aa
-from ..widgets.dropdown import DropdownButton
 from ..widgets.logo import LogoMark
+from ..widgets.nav_button import PAD_X as NAV_PAD_X
 from ..widgets.pixmaps import render_svg_icon
-from ..widgets.text_metrics import lift_css
 
 WINDOW_BUTTON = 38
+BRAND_LOGO = 36
+BRAND_TEXT_GAP = 12
 WINDOW_ICON = 14
 
 
@@ -35,52 +34,28 @@ class TitlebarMixin:
         bar.setObjectName("TitleBar")
         bar.setFixedHeight(TITLEBAR_H)
         lay = QHBoxLayout(bar)
-        lay.setContentsMargins(30, 0, 18, 0)
+        lay.setContentsMargins(0, 0, GUTTER, 0)
         lay.setSpacing(0)
 
-        lay.addWidget(LogoMark(os.path.join(self.base_dir, "icon.ico"), 40), 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addSpacing(12)
+        lay.addSpacing(GUTTER + NAV_PAD_X)
+        lay.addWidget(LogoMark(os.path.join(self.base_dir, "icon.ico"), BRAND_LOGO), 0, Qt.AlignmentFlag.AlignVCenter)
+        lay.addSpacing(BRAND_TEXT_GAP)
 
+        brand_text = QVBoxLayout()
+        brand_text.setContentsMargins(0, 0, 0, 0)
+        brand_text.setSpacing(0)
+        brand_text.addStretch(1)
         title = QLabel("VoidRoute")
-        title.setStyleSheet(f"color: {TEXT}; font-size: 22px; font-weight: 700; background: transparent; border: none;")
+        title.setStyleSheet(f"color: {TEXT}; font-size: 20px; font-weight: 700; background: transparent; border: none;")
         no_subpixel_aa(title)
-        lay.addWidget(title, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addSpacing(14)
-
+        brand_text.addWidget(title)
         version = QLabel(f"v{__version__}")
-        version.setFixedHeight(28)
-        version.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        version.setStyleSheet(
-            f"color: {ON_PRIMARY_CONTAINER}; background: {PRIMARY_CONTAINER}; border: none;"
-            " border-radius: 14px; padding: 0 13px; font-size: 13px; font-weight: 600;"
-            f" {lift_css(13)}"
-        )
+        version.setStyleSheet(f"color: {TEXT_MID}; font-size: 12px; font-weight: 500; background: transparent; border: none;")
         no_subpixel_aa(version)
-        lay.addWidget(version, 0, Qt.AlignmentFlag.AlignVCenter)
-
+        brand_text.addWidget(version)
+        brand_text.addStretch(1)
+        lay.addLayout(brand_text)
         lay.addStretch(1)
-
-        self._lang_dropdown = DropdownButton(
-            self.base_dir,
-            [("ru", lambda: "RU", None), ("en", lambda: "EN", None)],
-            self.state.language, show_label=True, tooltip_key="titlebar.language",
-        )
-        self._lang_dropdown.changed.connect(self._on_language_changed)
-        lay.addWidget(self._lang_dropdown, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addSpacing(8)
-
-        self._theme_dropdown = DropdownButton(
-            self.base_dir,
-            [
-                ("system", lambda: tr("theme.system"), "system.svg"),
-                ("dark", lambda: tr("theme.dark"), "moon.svg"),
-                ("light", lambda: tr("theme.light"), "sun.svg"),
-            ],
-            self.state.theme, show_label=False, tooltip_key="titlebar.theme",
-        )
-        self._theme_dropdown.changed.connect(self._on_theme_toggled)
-        lay.addWidget(self._theme_dropdown, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addSpacing(20)
 
         icons_dir = os.path.join(self.base_dir, "icons")
         dpr = self.devicePixelRatioF()

@@ -74,6 +74,9 @@ class ServerCard(KeyboardFocus, QWidget):
         color = ON_PRIMARY_CONTAINER if self._active else TEXT
         self.lbl_name.setStyleSheet(f"color: {color}; font-size: 15px; font-weight: 600; border: none; background: transparent;")
 
+    def matches(self, query: str) -> bool:
+        return query in self.lbl_name.text().casefold()
+
     def refresh_flag(self):
         self.flag.refresh()
 

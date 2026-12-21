@@ -15,7 +15,21 @@ THEME_FADE_MS = 220
 
 class ThemeLiveMixin:
     def _on_theme_toggled(self, theme_name: str):
+        if theme_name == self.state.theme:
+            return
         self.state.theme = theme_name
+        self._apply_theme_live()
+
+    def _on_accent_chosen(self, accent: str):
+        if accent == self.state.accent:
+            return
+        self.state.accent = accent
+        self._apply_theme_live()
+
+    def _on_scene_chosen(self, mode: str):
+        if mode == self.state.hero_scene:
+            return
+        self.state.hero_scene = mode
         self._apply_theme_live()
 
     def _watch_windows_theme(self):

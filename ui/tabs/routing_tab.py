@@ -22,10 +22,10 @@ from ..widgets.segmented import SegmentedControl
 from ..widgets.surfaces import (
     BUTTON_HEIGHT,
     caption_label,
+    category_label,
     new_page,
     padded_card,
     page_header,
-    title_label,
 )
 from ..widgets.tags_input import TagsInputWidget
 
@@ -37,7 +37,7 @@ def build_page_routing(win) -> QScrollArea:
     lay.addLayout(page_header("routing.title"))
 
     tunnel_card, tunnel_lay = padded_card()
-    tunnel_lay.addWidget(title_label("routing.tunnel.title"))
+    tunnel_lay.addWidget(category_label("routing.tunnel.title"))
     tunnel_lay.addWidget(caption_label("routing.tunnel.desc"))
     saved_mode = win.state.routing.get("tunnel_mode", "split")
     win.seg_tunnel = SegmentedControl(
@@ -49,21 +49,21 @@ def build_page_routing(win) -> QScrollArea:
     lay.addWidget(tunnel_card)
 
     domains_card, domains_lay = padded_card()
-    domains_lay.addWidget(title_label("routing.domains.title"))
+    domains_lay.addWidget(category_label("routing.domains.title"))
     win.tags_domains_input, win.tags_domains = _tag_editor(
         win, domains_lay, domains_card, "example.com, netflix.com...", win._on_routing_changed,
     )
     lay.addWidget(domains_card)
 
     apps_card, apps_lay = padded_card()
-    apps_lay.addWidget(title_label("routing.apps.title"))
+    apps_lay.addWidget(category_label("routing.apps.title"))
     win.tags_procs_input, win.tags_procs = _tag_editor(
         win, apps_lay, apps_card, "chrome.exe, telegram.exe...", win._on_routing_changed, picker=True,
     )
     lay.addWidget(apps_card)
 
     bypass_card, bypass_lay = padded_card()
-    bypass_lay.addWidget(title_label("routing.bypass.title"))
+    bypass_lay.addWidget(category_label("routing.bypass.title"))
     bypass_lay.addWidget(caption_label("routing.bypass.desc"))
     win.tags_direct_input, win.tags_direct = _tag_editor(
         win, bypass_lay, bypass_card, "2ip.ru, gosuslugi.ru, .ru ...", win._on_direct_changed,

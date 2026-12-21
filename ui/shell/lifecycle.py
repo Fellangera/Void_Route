@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import QApplication
 
 from core.network import killswitch
 
-from ..widgets.workers import CallbackWorker
+from ..widgets.workers import CallbackWorker, ServerPingWorker
 
 
 class LifecycleMixin:
@@ -20,6 +20,8 @@ class LifecycleMixin:
         self._save_window_geometry()
         self._health_timer.stop()
         self._stop_ping_worker()
+        for worker in self.findChildren(ServerPingWorker):
+            worker.wait(3000)
         if self._tray:
             self._tray.hide()
         if self._tgws_running:

@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QScrollArea
 
+from ..widgets.segmented import SegmentedControl
 from ..widgets.surfaces import (
+    ListRow,
     action_row,
     card,
     divider,
@@ -43,6 +45,16 @@ def build_page_settings(win) -> QScrollArea:
 
     app_card, app_lay = card()
     section_label(app_lay, "settings.section.app")
+    language_switch = SegmentedControl(
+        [("en", "language.en"), ("ru", "language.ru")], win.state.language, height=36,
+    )
+    language_switch.changed.connect(win._on_language_changed)
+    language_row = ListRow(
+        win, "language.svg", "settings.language.title", "settings.language.subtitle",
+        trailing=language_switch, interactive=False, chevron=False,
+    )
+    app_lay.addWidget(language_row)
+    divider(app_lay)
     update_row = action_row(win, "reset.svg", "settings.update_check.title", "settings.update_check.subtitle")
     update_row.clicked.connect(lambda: win._check_for_updates(True))
     app_lay.addWidget(update_row)

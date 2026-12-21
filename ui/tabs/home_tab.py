@@ -11,6 +11,7 @@ from ..theme import ACCENT, TEXT_MID, THEME
 from ..widgets.hero import HeroCard, PowerButton, StatusDot
 from ..widgets.pixmaps import render_svg_icon
 from ..widgets.stat_cards import ServerSummaryCard, SpeedCard, TrafficCard
+from ..widgets.surfaces import PAGE_MARGINS
 
 HERO_MIN_HEIGHT = 196
 SERVER_CARD_HEIGHT = 92
@@ -68,10 +69,10 @@ def build_page_home(win) -> QWidget:
     page = QWidget()
     page.setStyleSheet("background: transparent;")
     lay = QVBoxLayout(page)
-    lay.setContentsMargins(8, 4, 28, 24)
+    lay.setContentsMargins(*PAGE_MARGINS)
     lay.setSpacing(16)
 
-    hero = HeroCard()
+    hero = HeroCard(win.state.hero_scene)
     hero.setMinimumHeight(HERO_MIN_HEIGHT)
     hero_lay = QHBoxLayout(hero)
     hero_lay.setContentsMargins(32, 22, 36, 26)

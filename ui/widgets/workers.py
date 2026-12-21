@@ -27,8 +27,8 @@ logger = logging.getLogger("VoidRoute")
 class ServerPingWorker(QThread):
     ping_completed = pyqtSignal(int, int)
 
-    def __init__(self, servers, manager, max_workers: int = 8):
-        super().__init__()
+    def __init__(self, servers, manager, max_workers: int = 8, parent=None):
+        super().__init__(parent)
         self.servers = servers
         self.manager = manager
         self.max_workers = max_workers

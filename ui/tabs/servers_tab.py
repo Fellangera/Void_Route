@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -19,7 +20,7 @@ from core.servers.subscription.awg import normalize_conf
 
 from ..dialogs.base import ThemedMessageBox
 from ..dialogs.manual_import import ManualImportDialog
-from ..i18n import mark_text, mark_tooltip, tr
+from ..i18n import mark_placeholder, mark_text, mark_tooltip, tr
 from ..theme import ACCENT, BG_CARD, ON_ACCENT, R_CARD, TEXT, TEXT_SEC
 from ..widgets.controls import SmoothScrollArea
 from ..widgets.dropdown import DropdownButton
@@ -27,7 +28,7 @@ from ..widgets.icon_buttons import RoundIconButton
 from ..widgets.info_popup import InfoPopup
 from ..widgets.menu_popup import PopupMenu
 from ..widgets.pixmaps import render_svg_icon
-from ..widgets.surfaces import caption_label, make_button, page_header, title_label
+from ..widgets.surfaces import BUTTON_HEIGHT, PAGE_MARGINS, caption_label, make_button, page_header, title_label
 
 HEADER_HEIGHT = 72
 HEADER_HOVER_INSET = 8
@@ -154,7 +155,7 @@ def build_page_servers(win) -> QWidget:
     page = QWidget()
     page.setStyleSheet("background: transparent;")
     lay = QVBoxLayout(page)
-    lay.setContentsMargins(8, 4, 28, 24)
+    lay.setContentsMargins(*PAGE_MARGINS)
     lay.setSpacing(16)
 
     win._ping_sort_dropdown = DropdownButton(
@@ -180,6 +181,18 @@ def build_page_servers(win) -> QWidget:
     win._subs_empty_lbl = _build_empty_state(win)
     lay.addWidget(win._subs_empty_lbl)
 
+    win._servers_search = QLineEdit()
+    mark_placeholder(win._servers_search, "servers.search_placeholder")
+    win._servers_search.setFixedHeight(BUTTON_HEIGHT)
+    win._servers_search.setStyleSheet(win._input_style())
+    win._servers_search.textChanged.connect(win._apply_server_filter)
+    lay.addWidget(win._servers_search)
+
+    win._servers_no_match = caption_label("servers.search_empty")
+    win._servers_no_match.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+    win._servers_no_match.hide()
+    lay.addWidget(win._servers_no_match)
+
     subs_scroll = SmoothScrollArea()
     subs_scroll.setWidgetResizable(True)
     subs_scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -190,7 +203,7 @@ def build_page_servers(win) -> QWidget:
     win._subs_layout = QVBoxLayout(win._subs_container)
     win._subs_layout.setContentsMargins(0, 0, 6, 0)
     win._subs_layout.setSpacing(16)
-    win._subs_layout.addStretch()
+    win._subs_layout.addStretch(1)
     subs_scroll.setWidget(win._subs_container)
     lay.addWidget(subs_scroll, 1000)
 

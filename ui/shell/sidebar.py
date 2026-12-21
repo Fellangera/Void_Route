@@ -8,9 +8,10 @@ from tgwsproxy.proxy import __version__ as TGWS_VERSION
 from zapret import __version__ as ZAPRET_VERSION
 
 from ..i18n import mark_text, mark_tooltip
-from ..theme import SIDEBAR_W
-from ..widgets.nav_button import NavButton, SquareIconButton
+from ..theme import CONTENT_TOP, GUTTER, SIDEBAR_INSET, SIDEBAR_W
+from ..widgets.nav_button import NAV_GAP, NavButton, SquareIconButton
 from .tab_ids import (
+    TAB_CUSTOMIZATION,
     TAB_HOME,
     TAB_ROUTING,
     TAB_SETTINGS,
@@ -36,10 +37,10 @@ class SidebarMixin:
         sidebar.setObjectName("Sidebar")
         sidebar.setFixedWidth(SIDEBAR_W)
         lay = QVBoxLayout(sidebar)
-        lay.setContentsMargins(20, 6, 16, 24)
-        lay.setSpacing(6)
+        lay.setContentsMargins(GUTTER, CONTENT_TOP, SIDEBAR_INSET, GUTTER)
+        lay.setSpacing(NAV_GAP)
 
-        self._nav_btns = [None] * (TAB_SETTINGS + 1)
+        self._nav_btns = [None] * (TAB_CUSTOMIZATION + 1)
         for tab, text_key, icon_name, badge in NAV_ITEMS:
             btn = NavButton(os.path.join(icons_dir, icon_name), badge)
             mark_text(btn, text_key)
@@ -47,8 +48,16 @@ class SidebarMixin:
             lay.addWidget(btn)
         lay.addStretch(1)
 
+        customization_btn = SquareIconButton(os.path.join(icons_dir, "tab_customization.svg"), checkable=True)
+        mark_tooltip(customization_btn, "nav.customization")
+        self._nav_btns[TAB_CUSTOMIZATION] = customization_btn
+        customization_row = QHBoxLayout()
+        customization_row.addStretch(1)
+        customization_row.addWidget(customization_btn)
+        lay.addLayout(customization_row)
+
         bottom = QHBoxLayout()
-        bottom.setSpacing(10)
+        bottom.setSpacing(NAV_GAP)
         settings_btn = NavButton(os.path.join(icons_dir, "tab_settings.svg"), tile=True)
         mark_text(settings_btn, "nav.settings")
         self._nav_btns[TAB_SETTINGS] = settings_btn

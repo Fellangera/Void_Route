@@ -17,6 +17,7 @@ from ..theme import (
     TEXT_SEC,
     WARNING,
 )
+from ..widgets.surfaces import status_label_qss
 from ..widgets.workers import CallbackWorker
 
 logger = logging.getLogger("VoidRoute")
@@ -29,7 +30,7 @@ class TgwsMixin:
             return
         self._tgws_status_lbl.setText(tr("tgws.status.running"))
         self._tgws_status_dot.setStyleSheet(f"color: {SUCCESS}; font-size: 8px; border: none; background: transparent;")
-        self._tgws_status_lbl.setStyleSheet(f"color: {SUCCESS}; font-size: 11px; font-weight: 600; border: none; background: transparent;")
+        self._tgws_status_lbl.setStyleSheet(status_label_qss(SUCCESS))
         self._tgws_toggle_btn.setText(tr("tgws.stop_button"))
         self._tgws_link_edit.setText(self._tgws_build_link())
 
@@ -82,7 +83,7 @@ class TgwsMixin:
         self._tgws_running = True
         self._tgws_status_lbl.setText(tr("tgws.status.running"))
         self._tgws_status_dot.setStyleSheet(f"color: {SUCCESS}; font-size: 8px; border: none; background: transparent;")
-        self._tgws_status_lbl.setStyleSheet(f"color: {SUCCESS}; font-size: 11px; font-weight: 600; border: none; background: transparent;")
+        self._tgws_status_lbl.setStyleSheet(status_label_qss(SUCCESS))
         self._tgws_toggle_btn.setText(tr("tgws.stop_button"))
         self._tgws_link_edit.setText(self._tgws_build_link())
         if self._tray:
@@ -91,7 +92,7 @@ class TgwsMixin:
     def _tgws_show_error(self):
         self._tgws_status_lbl.setText(tr("tgws.status.error"))
         self._tgws_status_dot.setStyleSheet(f"color: {ERROR}; font-size: 8px; border: none; background: transparent;")
-        self._tgws_status_lbl.setStyleSheet(f"color: {ERROR}; font-size: 11px; font-weight: 600; border: none; background: transparent;")
+        self._tgws_status_lbl.setStyleSheet(status_label_qss(ERROR))
 
     def _on_tgws_failed(self, message_key: str):
         logger.error("TgWsProxy failed: %s", message_key)
@@ -107,7 +108,7 @@ class TgwsMixin:
         self._tgws_running = False
         self._tgws_status_lbl.setText(tr("tgws.status.stopping"))
         self._tgws_status_dot.setStyleSheet(f"color: {WARNING}; font-size: 8px; border: none; background: transparent;")
-        self._tgws_status_lbl.setStyleSheet(f"color: {WARNING}; font-size: 11px; font-weight: 600; border: none; background: transparent;")
+        self._tgws_status_lbl.setStyleSheet(status_label_qss(WARNING))
         self._tgws_toggle_btn.setEnabled(False)
         self._tgws_link_edit.clear()
 
@@ -118,7 +119,7 @@ class TgwsMixin:
             self._tgws_toggle_btn.setEnabled(True)
             self._tgws_status_lbl.setText(tr("tgws.status.stopped"))
             self._tgws_status_dot.setStyleSheet(f"color: {TEXT_SEC}; font-size: 8px; border: none; background: transparent;")
-            self._tgws_status_lbl.setStyleSheet(f"color: {TEXT_SEC}; font-size: 11px; font-weight: 600; border: none; background: transparent;")
+            self._tgws_status_lbl.setStyleSheet(status_label_qss(TEXT_SEC))
             self._tgws_toggle_btn.setText(tr("tgws.start_button"))
             if self._tray:
                 self._tray.set_tgws_stopped()

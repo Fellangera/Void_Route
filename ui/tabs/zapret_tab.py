@@ -31,6 +31,7 @@ from ..widgets.surfaces import (
     page_header,
     section_label,
     status_chip,
+    status_label_qss,
     title_label,
 )
 
@@ -235,6 +236,7 @@ def _build_service_card(win) -> QFrame:
     bottom.setContentsMargins(CARD_PAD, 0, CARD_PAD, 0)
     bottom.setSpacing(10)
     win._zapret_service_lbl = QLabel()
+    win._zapret_service_lbl.setStyleSheet(status_label_qss(TEXT_SEC))
     bottom.addWidget(win._zapret_service_lbl, 1)
     win._zapret_service_install_btn = make_button("zapret.service.install", "filled", 40)
     win._zapret_service_install_btn.clicked.connect(win._zapret_install_service)

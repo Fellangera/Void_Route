@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from core.network.nettools import server_ping_key
+import hashlib
+import json
 
 
 def server_key(server: dict) -> str:
-    return server_ping_key(server)
+    payload = json.dumps(server, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:16]
 
 
 def is_favorite(server: dict, favorites: set[str]) -> bool:
