@@ -35,7 +35,7 @@ footer{color:var(--soft);font-size:15px;padding-top:48px}
 <main>
 <h1>VPN, YouTube и Telegram в одном окне</h1>
 <p class="lead">Приложение для Windows 10 и 11. Подключает VPN по вашей подписке, обходит замедление YouTube и Discord и запускает прокси для Telegram.</p>
-<a class="button" href="https://github.com/Fellangera/Void_Route/releases/latest">Скачать для Windows</a>
+<a class="button" id="download" href="https://github.com/Fellangera/Void_Route/releases/latest">Скачать для Windows</a>
 <svg class="scene" viewBox="0 0 880 300" role="img" aria-label="Горы: днём под солнцем, ночью под луной">
 <circle cx="610" cy="120" r="54" style="fill:var(--orb)"/>
 <path style="fill:var(--far)" d="M0 220 150 100 260 190 400 70 560 210 690 130 880 230V300H0Z"/>
@@ -59,6 +59,19 @@ footer{color:var(--soft);font-size:15px;padding-top:48px}
 <script>
 const hour = new Date().getHours();
 if (hour >= 7 && hour < 20) document.documentElement.dataset.day = "";
+
+async function linkLatestInstaller() {
+  const response = await fetch("https://api.github.com/repos/Fellangera/Void_Route/releases/latest");
+  if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
+  const release = await response.json();
+  const installer = release.assets.find((asset) => /^VoidRoute-Setup-.+\.exe$/.test(asset.name));
+  if (!installer) throw new Error(`No installer in release ${release.tag_name}`);
+  const button = document.getElementById("download");
+  button.href = installer.browser_download_url;
+  button.textContent = `Скачать ${release.tag_name.replace(/^v/, "")} для Windows`;
+}
+
+linkLatestInstaller();
 </script>
 </body>
 </html>
